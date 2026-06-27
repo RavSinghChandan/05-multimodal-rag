@@ -1,0 +1,158 @@
+<div class="app-shell" [ngClass]="draggingClass()">
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+
+      <!-- Brand -->
+      <div class="brand">
+        <img src="rav-logo.png" alt="AI with Rav" class="brand-logo" />
+        <div class="brand-divider"></div>
+        <div class="brand-app">
+          <span class="brand-app-title">AI with Rav <span class="brand-app-accent">Engine</span></span>
+          <span class="brand-app-sub">AI system execution & debugging</span>
+        </div>
+      </div>
+
+      <!-- Center badges (SHORT + CLEAN) -->
+      <div class="top-center">
+        <span class="badge badge-lc">AI Engineer</span>
+        <span class="badge badge-fapi">LLM • RAG • Agents</span>
+        <span class="badge badge-ng">Python • FastAPI • Kafka</span>
+        <span class="badge badge-faiss">Built for Scale</span>
+      </div>
+
+      <!-- Right -->
+      <div class="presenter">
+        <div class="presenter-info">
+          <span class="presenter-name">Chandan Kumar</span>
+          <span class="presenter-role">AI Systems Engineer</span>
+        </div>
+        <img src="rav-photo.png" alt="Chandan Kumar" class="presenter-avatar" />
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main-layout">
+
+    <!-- LEFT -->
+    <aside class="left-col" [style.width.px]="leftWidth()">
+      <app-input-panel />
+    </aside>
+
+    <div class="resize-divider v-drag"
+         (mousedown)="startDrag('left', $event)">
+      <div class="divider-handle"></div>
+    </div>
+
+    <!-- RIGHT -->
+    <section class="right-col">
+
+      <div class="panel flow-panel" [style.height.px]="flowHeight()">
+        <app-flow-diagram />
+      </div>
+
+      <div class="resize-divider h-drag"
+           (mousedown)="startDrag('flow', $event)">
+        <div class="h-handle"></div>
+      </div>
+
+      <!-- MID -->
+      <div class="mid-row" [ngClass]="{ 'mid-expanded': codeExpanded() }">
+
+        @if (!codeExpanded()) {
+          <div class="panel timeline-panel" [style.width.px]="timelineWidth()">
+            <app-step-timeline />
+          </div>
+
+          <div class="resize-divider v-drag inner-v"
+               (mousedown)="startDrag('timeline', $event)">
+            <div class="divider-handle"></div>
+          </div>
+        }
+
+        <!-- CODE PANEL -->
+        <div class="panel code-panel-host" [ngClass]="{ 'code-full': codeExpanded() }">
+
+          <div class="code-toolbar">
+            <span class="code-toolbar-label">
+              <span class="toolbar-dot"></span>
+              EXECUTION
+            </span>
+
+            @if (execState.currentStep()) {
+              <div class="toolbar-chips">
+                <span class="chip-file">
+                  {{ execState.currentStep()!.file }}
+                </span>
+                <span class="chip-fn">
+                  {{ execState.currentStep()!.functionName }}
+                </span>
+              </div>
+            }
+
+            <div class="toolbar-actions">
+
+              @if (execState.isRunning() && !execState.isComplete()) {
+                <div class="step-group">
+                  <button class="step-btn step-in"
+                          (click)="execState.stepIn()">
+                    Step In
+                  </button>
+                  <button class="step-btn step-over"
+                          (click)="execState.nextStep()">
+                    Step Over
+                  </button>
+                </div>
+              }
+
+              <div class="zoom-group">
+                <button class="zoom-btn" (click)="execState.zoomOut()">A−</button>
+                <span class="zoom-val">{{ execState.codeFontSize() }}px</span>
+                <button class="zoom-btn" (click)="execState.zoomIn()">A+</button>
+              </div>
+
+              @if (codeExpanded()) {
+                <button class="toolbar-btn restore-btn"
+                        (click)="codeExpanded.set(false)">
+                  Restore
+                </button>
+              } @else {
+                <button class="toolbar-btn expand-btn"
+                        (click)="codeExpanded.set(true)">
+                  Expand
+                </button>
+              }
+            </div>
+          </div>
+
+          <app-code-panel />
+        </div>
+
+      </div>
+
+      <!-- JSON -->
+      @if (!codeExpanded()) {
+        <div class="panel json-panel-host">
+
+          <div class="json-toggle-bar" (click)="jsonCollapsed.set(!jsonCollapsed())">
+            <span class="jt-label">
+              <span class="jt-dot"></span>
+              API DATA
+            </span>
+            <span class="jt-chevron">{{ jsonCollapsed() ? '&#9660;' : '&#9650;' }}</span>
+          </div>
+
+          @if (!jsonCollapsed()) {
+            <app-json-panel />
+          }
+
+        </div>
+      }
+
+    </section>
+  </main>
+
+</div>
